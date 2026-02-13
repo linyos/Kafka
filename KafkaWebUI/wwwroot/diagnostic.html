@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API 診斷工具</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-ok { background: #28a745; color: white; }
+        .status-error { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Kafka Web UI - API 診斷工具</h1>
+        
+        <div class="test-section">
+            <h2>1️⃣ 測試 GET /api/topics</h2>
+            <button onclick="testGetTopics()">測試 Topics API</button>
+            <div id="topics-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2️⃣ 測試 POST /api/messages</h2>
+            <button onclick="testSendMessage()">測試發送訊息</button>
+            <div id="message-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3️⃣ 完整流程測試</h2>
+            <button onclick="testFullFlow()">執行完整測試</button>
+            <div id="full-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>4️⃣ 系統狀態</h2>
+            <button onclick="checkSystemStatus()">檢查系統狀態</button>
+            <div id="status-result"></div>
+        </div>
+    </div>
+
+    <script>
+        async function testGetTopics() {
+            const resultDiv = document.getElementById('topics-result');
+            resultDiv.innerHTML = '<div class="result info">測試中...</div>';
+            
+            try {
+                const response = await fetch('/api/topics');
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        <strong>✅ 成功!</strong>
+                        <br><br>
+                        <strong>HTTP Status:</strong> ${response.status}
+                        <br>
+                        <strong>回應內容:</strong>
+                        <br>
+                        ${JSON.stringify(data, null, 2)}
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ 失敗!</strong>
+                        <br><br>
+                        <strong>錯誤訊息:</strong> ${error.message}
+                        <br>
+                        <strong>可能原因:</strong> API 伺服器未啟動或端口不正確
+                    </div>
+                `;
+            }
+        }
+
+        async function testSendMessage() {
+            const resultDiv = document.getElementById('message-result');
+            resultDiv.innerHTML = '<div class="result info">測試中...</div>';
+            
+            const testData = {
+                topic: 'test-topic',
+                message: '這是來自診斷工具的測試訊息 ' + new Date().toISOString()
+            };
+            
+            try {
+                const response = await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <strong>✅ 發送成功!</strong>
+                            <br><br>
+                            <strong>HTTP Status:</strong> ${response.status}
+                            <br>
+                            <strong>發送內容:</strong>
+                            <br>
+                            ${JSON.stringify(testData, null, 2)}
+                            <br><br>
+                            <strong>回應內容:</strong>
+                            <br>
+                            ${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <strong>⚠️ API 回應但標示失敗</strong>
+                            <br><br>
+                            <strong>HTTP Status:</strong> ${response.status}
+                            <br>
+                            <strong>回應內容:</strong>
+                            <br>
+                            ${JSON.stringify(data, null, 2)}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ 請求失敗!</strong>
+                        <br><br>
+                        <strong>錯誤訊息:</strong> ${error.message}
+                        <br>
+                        <strong>可能原因:</strong>
+                        <br>
+                        • API 伺服器未啟動
+                        <br>
+                        • Kafka broker 未運行
+                        <br>
+                        • 網路連接問題
+                    </div>
+                `;
+            }
+        }
+
+        async function testFullFlow() {
+            const resultDiv = document.getElementById('full-result');
+            resultDiv.innerHTML = '<div class="result info">執行完整測試流程...</div>';
+            
+            let results = [];
+            
+            // Test 1: Get Topics
+            try {
+                const topicsResponse = await fetch('/api/topics');
+                const topicsData = await topicsResponse.json();
+                results.push(`✅ GET /api/topics - 成功 (${topicsResponse.status})`);
+                results.push(`   Topics: ${topicsData.join(', ')}`);
+            } catch (error) {
+                results.push(`❌ GET /api/topics - 失敗: ${error.message}`);
+            }
+            
+            // Test 2: Send Message
+            try {
+                const messageResponse = await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        topic: 'test-topic',
+                        message: '完整流程測試訊息'
+                    })
+                });
+                const messageData = await messageResponse.json();
+                
+                if (messageData.success) {
+                    results.push(`✅ POST /api/messages - 成功 (${messageResponse.status})`);
+                    results.push(`   Partition: ${messageData.partition}, Offset: ${messageData.offset}`);
+                } else {
+                    results.push(`⚠️ POST /api/messages - API 回應但標示失敗`);
+                    results.push(`   Message: ${messageData.message}`);
+                }
+            } catch (error) {
+                results.push(`❌ POST /api/messages - 失敗: ${error.message}`);
+            }
+            
+            const allSuccess = results.every(r => r.startsWith('✅'));
+            const className = allSuccess ? 'success' : 'error';
+            
+            resultDiv.innerHTML = `
+                <div class="result ${className}">
+                    <strong>${allSuccess ? '🎉 所有測試通過!' : '⚠️ 部分測試失敗'}</strong>
+                    <br><br>
+                    ${results.join('\n')}
+                </div>
+            `;
+        }
+
+        async function checkSystemStatus() {
+            const resultDiv = document.getElementById('status-result');
+            resultDiv.innerHTML = '<div class="result info">檢查中...</div>';
+            
+            let status = [];
+            
+            // Check API Server
+            try {
+                const response = await fetch('/api/topics');
+                if (response.ok) {
+                    status.push('<span class="status status-ok">API 伺服器</span> 運行中');
+                } else {
+                    status.push('<span class="status status-error">API 伺服器</span> 異常');
+                }
+            } catch {
+                status.push('<span class="status status-error">API 伺服器</span> 未運行');
+            }
+            
+            // Check Kafka connectivity
+            try {
+                const response = await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: 'test-topic', message: 'ping' })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    status.push('<span class="status status-ok">Kafka Broker</span> 連接正常');
+                } else {
+                    status.push('<span class="status status-error">Kafka Broker</span> 連接異常');
+                }
+            } catch {
+                status.push('<span class="status status-error">Kafka Broker</span> 無法連接');
+            }
+            
+            status.push('<br><strong>當前 URL:</strong> ' + window.location.href);
+            status.push('<strong>API Base URL:</strong> /api');
+            
+            resultDiv.innerHTML = `
+                <div class="result info">
+                    ${status.join('<br>')}
+                </div>
+            `;
+        }
+
+        // Auto-run system check on load
+        window.addEventListener('load', () => {
+            checkSystemStatus();
+        });
+    </script>
+</body>
+</html>

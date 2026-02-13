@@ -4,3 +4,25 @@ GET {{KafkaWebUI_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+
+
+
+POST {{KafkaWebUI_HostAddress}}/kafka/send
+Content-Type: application/json
+
+{
+  "topic": "test-topic",
+  "message": "Hello, Kafka!"
+}
+
+
+###
+
+POST  {{KafkaWebUI_HostAddress}}/kafka/SendMessage
+Content-Type: application/json
+
+{
+  "topic": "test-topic",
+  "message": "Hello, Kafka!"
+}

@@ -1,0 +1,27 @@
+### Test API Endpoints
+
+#### 1. Get Topics
+GET http://localhost:5220/api/topics
+Accept: application/json
+
+###
+
+#### 2. Send Message
+POST http://localhost:5220/api/messages
+Content-Type: application/json
+
+{
+    "topic": "test-topic",
+    "message": "測試訊息 from HTTP file"
+}
+
+###
+
+#### 3. Send Message (另一個測試)
+POST http://localhost:5220/api/messages
+Content-Type: application/json
+
+{
+    "topic": "orders",
+    "message": "Order #12345 - Status: Confirmed"
+}
