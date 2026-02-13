@@ -1,3 +1,4 @@
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
@@ -6,20 +7,54 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KafkaConsumer", "KafkaConsu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KafkaProducer", "KafkaProducer\KafkaProducer.csproj", "{24BD428E-23BA-24D7-F811-9B0617AC0EE8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KafkaWebUI", "KafkaWebUI\KafkaWebUI.csproj", "{D3E65544-9287-4936-B711-B44B74B371C1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
 		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{46934685-F114-6210-2B49-373C6FDC55ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{46934685-F114-6210-2B49-373C6FDC55ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46934685-F114-6210-2B49-373C6FDC55ED}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{46934685-F114-6210-2B49-373C6FDC55ED}.Debug|x64.Build.0 = Debug|Any CPU
+		{46934685-F114-6210-2B49-373C6FDC55ED}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{46934685-F114-6210-2B49-373C6FDC55ED}.Debug|x86.Build.0 = Debug|Any CPU
 		{46934685-F114-6210-2B49-373C6FDC55ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{46934685-F114-6210-2B49-373C6FDC55ED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46934685-F114-6210-2B49-373C6FDC55ED}.Release|x64.ActiveCfg = Release|Any CPU
+		{46934685-F114-6210-2B49-373C6FDC55ED}.Release|x64.Build.0 = Release|Any CPU
+		{46934685-F114-6210-2B49-373C6FDC55ED}.Release|x86.ActiveCfg = Release|Any CPU
+		{46934685-F114-6210-2B49-373C6FDC55ED}.Release|x86.Build.0 = Release|Any CPU
 		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Debug|x64.Build.0 = Debug|Any CPU
+		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Debug|x86.Build.0 = Debug|Any CPU
 		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Release|x64.ActiveCfg = Release|Any CPU
+		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Release|x64.Build.0 = Release|Any CPU
+		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Release|x86.ActiveCfg = Release|Any CPU
+		{24BD428E-23BA-24D7-F811-9B0617AC0EE8}.Release|x86.Build.0 = Release|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Debug|x64.Build.0 = Debug|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Debug|x86.Build.0 = Debug|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Release|x64.ActiveCfg = Release|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Release|x64.Build.0 = Release|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Release|x86.ActiveCfg = Release|Any CPU
+		{D3E65544-9287-4936-B711-B44B74B371C1}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
