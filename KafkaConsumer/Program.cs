@@ -1,59 +1,133 @@
 ﻿using Confluent.Kafka;
-using System;
-using System.Threading;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Serilog;
 
 public class Program
 {
     public static async Task Main(string[] args)
     {
-        // 1. 設定 Consumer 資訊
+        // 設定 Serilog - 使用絕對路徑確保日誌寫入固定位置
+        var logPath = Path.Combine(AppContext.BaseDirectory, "logs", "kafka-consumer-.log");
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .WriteTo.Console()
+            .WriteTo.File(
+                path: logPath,
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 30,
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+            .CreateLogger();
+
+        try
+        {
+            Log.Information("Kafka Consumer 服務正在啟動...");
+
+            var host = Host.CreateDefaultBuilder(args)
+                .UseWindowsService(options =>
+                {
+                    options.ServiceName = "Kafka Consumer Service";
+                })
+                .ConfigureAppConfiguration((context, config) =>
+                {
+                    config.AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                })
+                .ConfigureServices((context, services) =>
+                {
+                    services.AddHostedService<KafkaConsumerService>();
+                })
+                .UseSerilog()
+                .Build();
+
+            await host.RunAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "服務啟動失敗");
+        }
+        finally
+        {
+            Log.CloseAndFlush();
+        }
+    }
+}
+
+public class KafkaConsumerService : BackgroundService
+{
+    private readonly ILogger<KafkaConsumerService> _logger;
+    private readonly IConfiguration _configuration;
+
+    public KafkaConsumerService(
+        ILogger<KafkaConsumerService> logger,
+        IConfiguration configuration)
+    {
+        _logger = logger;
+        _configuration = configuration;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _logger.LogInformation("Kafka Consumer 服務已啟動");
+
+        // 從設定檔讀取 Kafka 配置
         var config = new ConsumerConfig
         {
-            BootstrapServers = "localhost:9092",
-            GroupId = "test-consumer-group", // 重要：同一個 Group 的 Consumer 會分擔讀取負載
-            AutoOffsetReset = AutoOffsetReset.Earliest // 如果沒有紀錄，從最早的訊息開始讀
+            BootstrapServers = _configuration.GetValue<string>("Kafka:BootstrapServers") ?? "localhost:9092",
+            GroupId = _configuration.GetValue<string>("Kafka:GroupId") ?? "test-consumer-group",
+            AutoOffsetReset = AutoOffsetReset.Earliest
         };
 
-        // 2. 建立 Consumer 實例
+        var topic = _configuration.GetValue<string>("Kafka:Topic") ?? "test-topic";
+
         using (var consumer = new ConsumerBuilder<Null, string>(config).Build())
         {
-            // 3. 訂閱 Topic
-            consumer.Subscribe("test-topic");
-
-            Console.WriteLine("Kafka Consumer 已啟動，正在等待訊息...");
-
-            CancellationTokenSource cts = new CancellationTokenSource();
-            Console.CancelKeyPress += (_, e) => {
-                e.Cancel = true; // 防止行程直接終止
-                cts.Cancel();
-            };
+            consumer.Subscribe(topic);
+            _logger.LogInformation($"已訂閱 Topic: {topic}");
 
             try
             {
-                while (true)
+                while (!stoppingToken.IsCancellationRequested)
                 {
                     try
                     {
-                        // 4. 讀取訊息 (Consume 是一個阻塞操作)
-                        var cr = consumer.Consume(cts.Token);
-                        Console.WriteLine($"接收到訊息: '{cr.Message.Value}' (來自 Partition {cr.Partition})");
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        // 當按下 Ctrl+C 時會觸發，正常退出迴圈
-                        break;
+                        var consumeResult = consumer.Consume(TimeSpan.FromSeconds(1));
+
+                        if (consumeResult != null)
+                        {
+                            var message = consumeResult.Message.Value;
+                            var partition = consumeResult.Partition.Value;
+                            var offset = consumeResult.Offset.Value;
+                            var timestamp = consumeResult.Message.Timestamp.UtcDateTime;
+
+                            _logger.LogInformation(
+                                "接收到訊息: '{Message}' | Partition: {Partition} | Offset: {Offset} | Timestamp: {Timestamp}",
+                                message, partition, offset, timestamp);
+                        }
                     }
                     catch (ConsumeException e)
                     {
-                        Console.WriteLine($"發生錯誤: {e.Error.Reason}");
+                        _logger.LogError(e, "消費訊息時發生錯誤: {ErrorReason}", e.Error.Reason);
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Kafka Consumer 發生嚴重錯誤");
+                throw;
+            }
             finally
             {
-                // 5. 關閉 Consumer，確保 Offset 正確提交
                 consumer.Close();
+                _logger.LogInformation("Kafka Consumer 已關閉");
             }
         }
+    }
+
+    public override Task StopAsync(CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Kafka Consumer 服務正在停止...");
+        return base.StopAsync(cancellationToken);
     }
 }
